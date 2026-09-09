@@ -1,0 +1,19 @@
+# LaTeX 编译临时文件
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+build/
+
+# 系统文件
+.DS_Store
+Thumbs.db
