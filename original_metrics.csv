@@ -1,0 +1,12 @@
+task,item,metric,original
+st,COL1A2,PCC_same_demo_rows,0.7996363116685631
+st,IGHA1,PCC_same_demo_rows,0.6906794553833093
+st,FABP4,PCC_same_demo_rows,0.7138392865853319
+protein,CD45,PCC_same_demo_rows,0.784851063242525
+protein,E-cadherin,PCC_same_demo_rows,0.9143195544195756
+protein,Ki67,PCC_same_demo_rows,0.7550332949859845
+composition,complete_Kidney,patch_PCC,0.6162280030437994
+composition,complete_Kidney,AP,0.58144050495955
+tcga,ESR1,predicted_wsi_mean,0.9687186479568481
+tcga,ERBB2,predicted_wsi_mean,1.193802833557129
+tcga,MKI67,predicted_wsi_mean,1.0773097276687622

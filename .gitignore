@@ -17,3 +17,14 @@ build/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# PARSE local assets and generated outputs
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.cache/
+.env
+weights/
+data/
+outputs/
+predictions.csv
