@@ -16,7 +16,7 @@ python download_assets.py
 python example.py --output predictions.csv
 ```
 
-The downloader retrieves `parse.pt`, cached gene embeddings, the fine-tuned protein head and 16 real ST patches from Hugging Face. For a private repository, first run `hf auth login` using an account with access. The example predicts COL1A2, IGHA1 and FABP4 and saves a CSV.
+The downloader retrieves `parse.pt`, cached gene embeddings, the fine-tuned protein head, the 16-patch quick-start example and all three task datasets from Hugging Face. For a private repository, first run `hf auth login` using an account with access. The example predicts COL1A2, IGHA1 and FABP4 and saves a CSV.
 
 For your own images:
 
@@ -41,7 +41,7 @@ Results are saved under `outputs/notebooks/`: prediction CSVs and metrics for ST
 
 ## Demo data
 
-The 16-patch quick-start sample is available in the model download. The larger three-task demo data are prepared separately for HF hosting; their upload and download link are pending. Once supplied, extract `PARSE-demo-data.zip` into the repository root:
+The [ST, protein and Kidney demo data](https://huggingface.co/xusinuo/PARSE/tree/main/demo_data) are hosted with the model on Hugging Face (about 415 MiB total). `python download_assets.py` places them directly in the notebook input folders below. For a manual download, copy each task folder from `demo_data/` into the code repository's `data/` directory:
 
 ```text
 data/st/              patch.h5, targets.npz, config.json
