@@ -1,71 +1,111 @@
 # PARSE
 
-PARSE learns molecular representations of H&E images from spatial transcriptomics. This repository provides four downstream examples, the 15,032-gene vocabulary, and the gene functional descriptions used by the model.
+PARSE learns molecular representations of H&E images from spatial transcriptomics. It provides patch embeddings and gene expression predictions, with examples for spatial transcriptomics, protein prediction, cell-type deconvolution, and whole-slide expression prediction.
 
-[Hugging Face model](https://huggingface.co/xusinuo/PARSE) · [Gene vocabulary](vocab.tsv) · [Gene descriptions and sources](gene_descriptions.tsv)
+[Model and weights](https://huggingface.co/xusinuo/PARSE) · [Example data](https://huggingface.co/xusinuo/PARSE/tree/main/demo_data) · [Notebooks](notebooks)
 
 ## Quick start
 
-Python 3.10 was used for validation.
+### 1. Install and download
+
+Use Python 3.10 and install the dependencies:
 
 ```bash
 git clone https://github.com/SinuoXu/PARSE.git
 cd PARSE
 pip install -r requirements.txt
 python download_assets.py
+```
+
+The downloader places model weights in `weights/` and the ST, protein, and deconvolution examples in `data/`. If the Hugging Face repository is private, run `hf auth login` with an authorized account before downloading.
+
+### 2. Load PARSE
+
+Run the following from the repository root:
+
+```python
+import torch
+from model import PARSE, extract, load_gene_embeddings, predict_grid
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = PARSE("weights/parse.pt").to(device).eval()
+```
+
+### 3. Predict gene expression
+
+Use the included H&E patches and select genes from the [15,032-gene vocabulary](vocab.tsv):
+
+```python
+import pandas as pd
+
+markers = ["COL1A2", "IGHA1", "FABP4"]
+features, patch_ids = extract(model, "weights/example_data/patch.h5", device)
+genes = load_gene_embeddings("weights/gene_embeddings.pt", markers)
+predictions = predict_grid(model.expression_head, features, genes, device)
+
+results = pd.DataFrame(predictions, columns=markers)
+results.insert(0, "patch_id", patch_ids)
+results.to_csv("predictions.csv", index=False)
+```
+
+`features` contains one 768-dimensional embedding per patch. The CSV contains one row per patch and one prediction per selected gene.
+
+You can also run the example directly:
+
+```bash
 python example.py --output predictions.csv
 ```
 
-The downloader retrieves `parse.pt`, cached gene embeddings, the fine-tuned protein head, the 16-patch quick-start example and all three task datasets from Hugging Face. For a private repository, first run `hf auth login` using an account with access. The example predicts COL1A2, IGHA1 and FABP4 and saves a CSV.
-
-For your own images:
+For your own images, replace the input path and gene names:
 
 ```bash
 python example.py --patch-h5 patch.h5 --genes ESR1 ERBB2 MKI67 --output predictions.csv
 ```
 
-The H5 input contains RGB `img[N,H,W,3]` arrays (`uint8`) and string `patch_id[N]` values. Model definitions and image preprocessing are shared in `model.py`. The [HF model card](https://huggingface.co/xusinuo/PARSE#usage) also provides an `AutoModel` interface.
+Each `patch.h5` must contain RGB images in `img` (`uint8`, shape `[N, H, W, 3]`) and matching string identifiers in `patch_id` (`[N]`). For the Hugging Face `AutoModel` interface, see the [model card](https://huggingface.co/xusinuo/PARSE#usage).
 
 ## Notebooks
 
-Run `jupyter lab` from the repository root. Prediction, optimization and evaluation steps are written in each notebook.
+Run `jupyter lab` from the repository root and open a notebook:
 
-| Task | Notebook | Example |
+| Task | Notebook | Included example |
 |---|---|---|
-| Spatial gene expression | [01_st.ipynb](notebooks/01_st.ipynb) | 128 breast patches, three marker genes |
-| Protein prediction | [02_protein.ipynb](notebooks/02_protein.ipynb) | 128 ORION CRC09 patches, three markers, supplied fine-tuned head |
-| Cell-type deconvolution | [03_composition.ipynb](notebooks/03_composition.ipynb) | Complete Kidney dataset: 2,747 patches and six cell types |
-| TCGA slide expression | [04_tcga.ipynb](notebooks/04_tcga.ipynb) | Prepared RGB patches, averaged expression predictions |
+| Spatial gene expression | [01_st.ipynb](notebooks/01_st.ipynb) | 128 H&E patches and three marker genes |
+| Protein prediction | [02_protein.ipynb](notebooks/02_protein.ipynb) | 128 H&E patches, three protein markers, and a fine-tuned head |
+| Cell-type deconvolution | [03_composition.ipynb](notebooks/03_composition.ipynb) | One complete Kidney sample with 2,747 patches and six cell types |
+| Whole-slide expression | [04_tcga.ipynb](notebooks/04_tcga.ipynb) | Your own TCGA `patch.h5` |
 
-Results are saved under `outputs/notebooks/`: prediction CSVs and metrics for ST/protein/deconvolution, plus the fitted mapping for deconvolution; TCGA saves slide expression. Plots are displayed inline. [Original evaluation results](original_metrics.csv) are provided separately.
+The first three examples include processed targets and are downloaded automatically. Data sources are listed in the [data README](https://huggingface.co/xusinuo/PARSE/blob/main/demo_data/README.md). For TCGA, prepare RGB patches beforehand; see [Trident](https://github.com/mahmoodlab/TRIDENT) for whole-slide tiling. The notebook expects image pixels in the H5 file, rather than coordinates alone.
 
-## Demo data
+## File structure
 
-The [ST, protein and Kidney demo data](https://huggingface.co/xusinuo/PARSE/tree/main/demo_data) are hosted with the model on Hugging Face (about 415 MiB total). `python download_assets.py` places them directly in the notebook input folders below. For a manual download, copy each task folder from `demo_data/` into the code repository's `data/` directory:
+Main files and local download folders:
 
 ```text
-data/st/              patch.h5, targets.npz, config.json
-data/protein/         patch.h5, targets.npz, config.json
-data/composition/     patch.h5, targets.npz, config.json, prototypes.pt
+PARSE/
+├── README.md
+├── requirements.txt
+├── model.py                 # PARSE and image preprocessing
+├── example.py               # Gene expression prediction
+├── download_assets.py       # Download weights and example data
+├── vocab.tsv                # 15,032 gene symbols and full names
+├── gene_descriptions.tsv    # Gene descriptions and their sources
+├── notebooks/
+│   ├── 01_st.ipynb
+│   ├── 02_protein.ipynb
+│   ├── 03_composition.ipynb
+│   └── 04_tcga.ipynb
+├── weights/                 # Downloaded from Hugging Face
+│   ├── parse.pt
+│   ├── gene_embeddings.pt
+│   ├── protein_head.pt
+│   └── example_data/
+└── data/                    # Downloaded from Hugging Face
+    ├── st/
+    ├── protein/
+    └── composition/
 ```
 
-Targets contain `truth`, `names` and `patch_id` in the same row order as the H5. ST labels are QC-normalized log1p expression. Protein labels are patch means of per-cell `log1p(max(IF intensity, 0))`; predictions use the supplied head's saved scaling. Composition labels are six cell-type fractions after excluding Other and renormalizing.
+[Gene descriptions](gene_descriptions.tsv) provide the full name, functional description, and selected source for each vocabulary gene. Sources include NCBI, UniProt, Gene Ontology, and Reactome; entries without a functional description are marked `name_only`.
 
-Sources: ST [S-BIAD3080](https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3080) / [GSE351843](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE351843); protein [ORION-CRC](https://github.com/labsyspharm/orion-crc/blob/main/datarelease-README.md); composition [STHELAR 20x](https://huggingface.co/datasets/FelicieGS/STHELAR_20x) / [S-BIAD2146](https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD2146). ST/protein examples are curated demonstrations; Kidney retains the full evaluation dataset.
-
-TCGA uses your own RGB `patch.h5`. See [Trident](https://github.com/mahmoodlab/TRIDENT) for tiling; coordinate-only H5 files must first be converted to RGB patches. Example TCGA-AC-A3W5 sources: [H&E slide](https://portal.gdc.cancer.gov/files/0fa12edb-9b16-4ba2-ae3c-929b93d5dcb8) and [bulk RNA](https://portal.gdc.cancer.gov/files/5e863e9f-1449-4a38-ac00-cfd7c21ba6e2). No TCGA images are bundled.
-
-## Metrics
-
-ST/protein report per-marker Pearson correlation across patches. Deconvolution fits a Tangram-style mapping with PARSE frozen (1,000 Adam steps, learning rate 0.01, seed 42; reconstruction MSE minus 0.0005 times entropy). It reports **patch-wise PCC** across classes with predictions rounded to three decimals, and **high-abundance AP** using raw predictions and positives strictly above each class's 75th target percentile. The exact metric computation is included in the notebook. TCGA reports mean patch predictions; a single slide does not provide a cohort accuracy score.
-
-## Gene tables
-
-- [vocab.tsv](vocab.tsv): 15,032 gene symbols and their full names, in the same order as the cached gene embeddings.
-- [gene_descriptions.tsv](gene_descriptions.tsv): the corresponding `gene_symbol`, `full_name`, functional `description` and selected `source` for every gene.
-
-Descriptions use the first available field in this order: NCBI summary, UniProt function comment, GO biological process, GO molecular function, Reactome pathways. Whitespace is normalized. For 203 genes without a functional description, `description` is empty and `source` is `name_only`; their name is retained. These entries have not been filled with generated descriptions.
-
-The frozen GO ontology reports release `2026-03-25`. NCBI, UniProt and Reactome snapshot release identifiers were not recorded. The tables preserve the frozen inputs rather than replacing them with current database contents.
-
-PARSE builds on [KEEP](https://huggingface.co/Astaxanthin/KEEP). Third-party data and annotations retain their upstream usage conditions. This release provides downstream inference examples, not the complete pretraining pipeline.
+PARSE builds on [KEEP](https://huggingface.co/Astaxanthin/KEEP).
