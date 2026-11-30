@@ -1,8 +1,25 @@
-# PARSE
+<h1 align="center">🧬 PARSE</h1>
+
+<p align="center"><strong>Connecting histopathology with molecular profiles</strong></p>
+<p align="center">Spatial gene expression · Protein prediction · Cell-type deconvolution</p>
+
+<p align="center">
+  <a href="https://huggingface.co/xusinuo/PARSE"><img src="https://img.shields.io/badge/Hugging_Face-PARSE-FFD21E?style=for-the-badge&amp;logo=huggingface&amp;logoColor=FFD21E" alt="Hugging Face — PARSE model and weights"></a>
+  <a href="https://huggingface.co/xusinuo/PARSE/tree/main/demo_data"><img src="https://img.shields.io/badge/Example_Data-Hugging_Face-3B82F6?style=for-the-badge&amp;logo=huggingface&amp;logoColor=white" alt="Download example data"></a>
+  <a href="notebooks"><img src="https://img.shields.io/badge/Jupyter-Notebooks-F37726?style=for-the-badge&amp;logo=jupyter&amp;logoColor=white" alt="Jupyter notebook walkthroughs"></a>
+</p>
+
+<p align="center">
+  <a href="https://huggingface.co/xusinuo/PARSE"><strong>🤗 Download PARSE on Hugging Face</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/MAGIC-AI4Med/PARSE">GitHub</a>
+  &nbsp;·&nbsp;
+  <a href="LICENSE">MIT License</a>
+</p>
+
+---
 
 PARSE learns molecular representations of H&E images from spatial transcriptomics. It provides patch embeddings and gene expression predictions, with examples for spatial transcriptomics, protein prediction, cell-type deconvolution, and whole-slide expression prediction.
-
-[Model and weights](https://huggingface.co/xusinuo/PARSE) · [Example data](https://huggingface.co/xusinuo/PARSE/tree/main/demo_data) · [Notebooks](notebooks)
 
 ## Quick start
 
@@ -11,7 +28,7 @@ PARSE learns molecular representations of H&E images from spatial transcriptomic
 Use Python 3.10 and install the dependencies:
 
 ```bash
-git clone https://github.com/SinuoXu/PARSE.git
+git clone https://github.com/MAGIC-AI4Med/PARSE.git
 cd PARSE
 pip install -r requirements.txt
 python download_assets.py
@@ -84,6 +101,7 @@ Main files and local download folders:
 ```text
 PARSE/
 ├── README.md
+├── LICENSE                  # MIT License
 ├── requirements.txt
 ├── model.py                 # PARSE and image preprocessing
 ├── example.py               # Gene expression prediction
@@ -109,3 +127,10 @@ PARSE/
 [Gene descriptions](gene_descriptions.tsv) provide the full name, functional description, and selected source for each vocabulary gene. Sources include NCBI, UniProt, Gene Ontology, and Reactome; entries without a functional description are marked `name_only`.
 
 PARSE builds on [KEEP](https://huggingface.co/Astaxanthin/KEEP).
+
+## License
+
+PARSE code and released model weights are licensed under the [MIT License](LICENSE).
+Copyright © 2026 MAGIC: Medical Artificial General Intelligence Consortium.
+
+KEEP-derived components retain their [original MIT notice](THIRD_PARTY_NOTICES.md). Third-party example data and gene annotations remain subject to their respective source licenses and terms; they are not relicensed by PARSE.
