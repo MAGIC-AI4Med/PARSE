@@ -92,7 +92,17 @@ Run `jupyter lab` from the repository root and open a notebook:
 | Cell-type deconvolution | [03_composition.ipynb](notebooks/03_composition.ipynb) | One complete Kidney sample with 2,747 patches and six cell types |
 | Whole-slide expression | [04_tcga.ipynb](notebooks/04_tcga.ipynb) | Your own TCGA `patch.h5` |
 
-The first three examples include processed targets and are downloaded automatically. Data sources are listed in the [data README](https://huggingface.co/xusinuo/PARSE/blob/main/demo_data/README.md). For TCGA, prepare RGB patches beforehand; see [Trident](https://github.com/mahmoodlab/TRIDENT) for whole-slide tiling. The notebook expects image pixels in the H5 file, rather than coordinates alone.
+**The [demo_data folder on Hugging Face](https://huggingface.co/xusinuo/PARSE/tree/main/demo_data) provides the inputs and processed ground-truth labels used by this GitHub repository's ST, protein, and cell-type deconvolution evaluation notebooks.** These datasets are hosted on Hugging Face and are not included when cloning this repository.
+
+Before running the notebooks, download the weights and demo data from the repository root:
+
+```bash
+python download_assets.py
+```
+
+The script places `demo_data/st/`, `demo_data/protein/`, and `demo_data/composition/` into the corresponding local `data/` folders. Each contains `patch.h5`, `targets.npz`, and `config.json`; deconvolution also includes `prototypes.pt`. The separate HF `example_data/` folder contains the small model-loading example. Data sources are listed in the [data README](https://huggingface.co/xusinuo/PARSE/blob/main/demo_data/README.md).
+
+For TCGA, prepare RGB patches beforehand; see [Trident](https://github.com/mahmoodlab/TRIDENT) for whole-slide tiling. The notebook expects image pixels in the H5 file, rather than coordinates alone.
 
 ## File structure
 
